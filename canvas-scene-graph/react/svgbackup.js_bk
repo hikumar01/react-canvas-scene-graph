@@ -1,0 +1,80 @@
+import React, {useRef, useEffect} from 'react';
+
+const sceneGraph = {
+    version: '1.0',
+    root: {id: 'scene_root', children: ['rect1', 'rect2', 'rect3']},
+    nodes: {
+        rect1: {
+            id: 'rect1', type: 'rectangle', x: 10, y: 10, width: 100, height: 100,
+            fill: 'red', stroke: 'black', strokeWidth: 2, children: ['circle1', 'circle2']
+        },
+        rect2: {
+            id: 'rect2', type: 'rectangle', x: 120, y: 10, width: 100, height: 100,
+            fill: 'green', stroke: 'black', strokeWidth: 2, children: ['circle1']
+        },
+        rect3: {
+            id: 'rect3', type: 'rectangle', x: 10, y: 120, width: 100, height: 100,
+            fill: 'grey', stroke: 'black', strokeWidth: 2, children: []
+        },
+        circle1: {
+            id: 'circle1', type: 'circle', x: 33, y: 50, r: 10,
+            fill: 'pink', stroke: 'red', strokeWidth: 1, children: []
+        },
+        circle2: {
+            id: 'circle2', type: 'circle', x: 66, y: 50, r: 10,
+            fill: 'yellow', stroke: 'yellow', strokeWidth: 1, children: []
+        }
+    }
+};
+
+// SVG Render Function
+const RenderNodeSvg = ({nodeId, nodes, parentX = 0, parentY = 0}) => {
+    if (!nodes[nodeId]) {
+        return null;
+    }
+    const {type, fill, stroke, strokeWidth, children} = nodes[nodeId];
+    const {x, y} = {
+        x: nodes[nodeId].x + parentX,
+        y: nodes[nodeId].y + parentY
+    };
+
+    let shape;
+    if (type === 'rectangle') {
+        const {width, height} = nodes[nodeId];
+        shape = (<rect x={x} y={y} width={width} height={height} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />);
+    } else if (type === 'circle') {
+        const {r} = nodes[nodeId];
+        shape = (<circle cx={x} cy={y} r={r} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />);
+    } else if (type === 'triangle') {
+        shape = (<polygon points={`${x},${y + 50} ${x + 25},${y} ${x + 50},${y + 50}`} fill={fill} stroke={stroke} strokeWidth={strokeWidth} />);
+    }
+
+    return (
+        <>
+            {shape}
+            {children && children.map((childId) => (
+                <RenderNodeSvg key={childId} nodeId={childId} nodes={nodes} parentX={x} parentY={y} />
+            ))}
+        </>
+    );
+};
+
+// Main SVG Scene
+const SceneGraphSvg = ({width, height, background, stroke, strokeWidth}) => {
+    return (
+        <svg width={width} height={height} style={{background, border: `${strokeWidth}px solid ${stroke}`}}>
+            {sceneGraph.root.children.map(childId => (
+                <RenderNodeSvg key={childId} nodeId={childId} nodes={sceneGraph.nodes} />
+            ))}
+        </svg>
+    );
+};
+
+export default function App() {
+    const width = 230, height = 230, background = '#f9f9f9', stroke = 'black', strokeWidth = 1;
+    return (
+        <div className='App'>
+            <SceneGraphSvg width={width} height={height} background={background} stroke={stroke} strokeWidth={strokeWidth} />
+        </div>
+    );
+}
