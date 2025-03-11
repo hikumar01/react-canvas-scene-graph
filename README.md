@@ -83,3 +83,23 @@ docker/Dockerfile                 container build (WebAssembly → React → ngi
    `SceneGraph`, adds nodes, reads them back through the bindings and draws
    them on the canvas.
 4. webpack emits `scenegraph.wasm` as an asset next to the bundle.
+
+## Run in a container
+
+The multi-stage [docker/Dockerfile](docker/Dockerfile) needs no local
+toolchain: it compiles the C++ with the official `emscripten/emsdk` image,
+builds the React app with Node.js 26 and serves `dist/` with nginx.
+
+```bash
+podman build -t scene-graph -f docker/Dockerfile .   # or: docker build …
+podman run --rm -p 8080:80 scene-graph               # http://localhost:8080
+```
+
+Housekeeping:
+
+```bash
+podman ps -a                                    # list containers
+podman images                                   # list images
+podman rmi $(podman images -q -f dangling=true) # delete dangling images
+podman image prune -a -f && podman volume prune -f
+```

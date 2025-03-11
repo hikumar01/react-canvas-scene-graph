@@ -1,35 +1,26 @@
-# =========================
-FROM ubuntu:22.04 AS builder
-ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y bash git cmake make python3 nodejs npm curl
+# Build:  podman build -t scene-graph -f docker/Dockerfile .     (or docker build …)
+# Run:    podman run --rm -p 8080:80 scene-graph                 → http://localhost:8080
 
-WORKDIR /emsdk
-RUN git clone https://github.com/emscripten-core/emsdk.git .
-RUN ./emsdk install latest && ./emsdk activate latest
-
-ENV PATH="/emsdk:/emsdk/upstream/emscripten:/emsdk/upstream/bin:$PATH"
-RUN bash -c "source /emsdk/emsdk_env.sh && emcc -v"
-
+# ========================= 1. C++ → WebAssembly
+FROM docker.io/emscripten/emsdk:latest AS wasm
 WORKDIR /app
-COPY wasm/ /app/wasm
+COPY wasm/ wasm/
+COPY scripts/ scripts/
+RUN bash scripts/build-wasm.sh
 
-WORKDIR /app/wasm/build
-RUN emcmake cmake .. -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_CXX_FLAGS="-gsource-map"
-RUN emmake make VERBOSE=2
-
-# =========================
-FROM node:20 AS frontend
-
+# ========================= 2. React app → static files
+FROM docker.io/library/node:26-slim AS frontend
 WORKDIR /app
-COPY react-app/ .
-COPY --from=builder /app/wasm/build/*.js /app/wasm/build/*.wasm /app/src/wasm/
-# COPY --from=builder /app/wasm/build/*.map /app/src/wasm/
-RUN npm install && npm run build
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY .babelrc webpack.config.js ./
+COPY public/ public/
+COPY src/ src/
+COPY --from=wasm /app/src/wasm/generated/ src/wasm/generated/
+RUN npm run build
 
-# =========================
-FROM nginx:latest
-
+# ========================= 3. Serve with nginx
+FROM docker.io/library/nginx:stable-alpine
 COPY --from=frontend /app/dist /usr/share/nginx/html
-# COPY --from=builder /app/wasm/build/*.map /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
