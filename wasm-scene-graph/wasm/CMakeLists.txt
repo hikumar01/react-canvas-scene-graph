@@ -1,14 +1,22 @@
 cmake_minimum_required(VERSION 3.20)
-project(SceneGraphWASM)
+project(SceneGraphWASM LANGUAGES CXX)
+
+# Configure with `emcmake cmake`, which sets the Emscripten toolchain file.
+if(NOT EMSCRIPTEN)
+  message(FATAL_ERROR "Configure with: emcmake cmake -S wasm -B wasm/build")
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
-
-set(CMAKE_TOOLCHAIN_FILE $ENV{EMSCRIPTEN}/cmake/Modules/Platform/Emscripten.cmake)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(scenegraph src/main.cpp src/SceneGraph.cpp)
+set_target_properties(scenegraph PROPERTIES SUFFIX ".js")
 
-set_target_properties(scenegraph PROPERTIES
-    OUTPUT_NAME "scenegraph"
-    SUFFIX ".js"
-    LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s EXPORT_ES6=1 -s EXPORT_NAME='createSceneGraphModule' -s EXPORTED_RUNTIME_METHODS='[cwrap,ccall]' -s ENVIRONMENT=web -lembind"
+target_link_options(scenegraph PRIVATE
+  -lembind                                   # C++ <-> JavaScript bindings (EMSCRIPTEN_BINDINGS)
+  -sMODULARIZE=1                             # wrap the module in a factory function…
+  -sEXPORT_ES6=1                             # …exported as an ES module
+  -sEXPORT_NAME=createSceneGraphModule
+  -sENVIRONMENT=web
+  -sEXPORTED_RUNTIME_METHODS=cwrap,ccall
 )
