@@ -14,7 +14,7 @@ export default class Circle extends SceneNode {
         return {isInside, area};
     }
 
-    render(ctx, nodes, parentX, parentY, updatedValue = null) {
+    render(ctx, nodes, parentX, parentY) {
         console.debug('render', this.id);
         const absoluteX = this.x + parentX;
         const absoluteY = this.y + parentY;
