@@ -25,6 +25,10 @@ npm run dev           # http://localhost:3000 — switch views with the tabs
 | `npm run lint` / `lint:fix` | ESLint with React rules and code style |
 | `npm run clean` | remove `dist/` and all WebAssembly build output |
 
+`package.json` overrides the transitive `css-what` (pulled in by
+html-webpack-plugin) with a patched release, so `npm audit` reports no
+vulnerabilities.
+
 Install Emscripten once with your package manager (`brew install emscripten`)
 or the [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
 (`source ~/emsdk/emsdk_env.sh` puts `emcc`/`emcmake` on the `PATH`).
