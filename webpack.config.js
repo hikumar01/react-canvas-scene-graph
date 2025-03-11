@@ -13,7 +13,7 @@ export default (env, argv) => {
   return {
     mode: isProduction ? 'production' : 'development',
     devtool: isProduction ? false : 'source-map',
-    entry: './react/index.jsx', // Entry file
+    entry: './src/index.jsx',
     output: {
       path: path.resolve(__dirname, 'dist'),
       filename: '[name].bundle.js',
@@ -24,7 +24,8 @@ export default (env, argv) => {
       rules: [
         {
           test: /\.(js|jsx)$/,
-          exclude: /node_modules/,
+          // node_modules and the Emscripten glue code (src/wasm/generated) are already plain JavaScript
+          exclude: [/node_modules/, /src[\\/]wasm[\\/]generated/],
           use: {
             loader: 'babel-loader',
             options: {
@@ -38,10 +39,16 @@ export default (env, argv) => {
           test: /\.css$/,
           use: ['style-loader', 'css-loader'],
         },
+        {
+          // scenegraph.js loads scenegraph.wasm with new URL(…, import.meta.url): emit it as a file
+          test: /\.wasm$/,
+          type: 'asset/resource',
+          generator: {filename: '[name][ext]'},
+        },
       ],
     },
     resolve: {
-      extensions: ['.js', '.jsx'],
+      extensions: ['.js', '.jsx', '.wasm'],
     },
     optimization: {
       splitChunks: {

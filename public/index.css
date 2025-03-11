@@ -18,3 +18,22 @@ body {
   padding: 3px;
   font-size: small;
 }
+
+.tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 8px;
+}
+
+.tabs a {
+  padding: 4px 10px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.tabs a[aria-current='page'] {
+  background: #333;
+  color: white;
+}

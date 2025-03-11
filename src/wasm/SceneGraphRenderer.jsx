@@ -1,5 +1,5 @@
 import React from 'react';
-import createSceneGraphModule from './wasm/scenegraph.js';
+import createSceneGraphModule from './generated/scenegraph.js';
 
 export default class SceneGraphRenderer extends React.Component {
     constructor(props) {
@@ -7,14 +7,14 @@ export default class SceneGraphRenderer extends React.Component {
         this.canvasRef = React.createRef();
         this.state = {
             SceneGraphModule: null,
-            scene: [],
+            scene: []
         };
     }
 
     async componentDidMount() {
         try {
             const module = await createSceneGraphModule();
-            this.setState({ SceneGraphModule: module });
+            this.setState({SceneGraphModule: module});
 
             const sceneGraph = new module.SceneGraph();
             sceneGraph.addNode('rect1', 10, 10, 100, 100, 'red');
@@ -35,12 +35,12 @@ export default class SceneGraphRenderer extends React.Component {
                     y: node.y,
                     width: node.width,
                     height: node.height,
-                    color: node.color,
+                    color: node.color
                 });
             }
 
             console.log('Extracted Nodes:', nodes);
-            this.setState({ scene: nodes }, this.drawScene);
+            this.setState({scene: nodes}, this.drawScene);
         } catch (error) {
             console.error('Failed to load SceneGraph module:', error);
         }
@@ -53,9 +53,11 @@ export default class SceneGraphRenderer extends React.Component {
     }
 
     drawScene = () => {
-        const { scene } = this.state;
+        const {scene} = this.state;
         const canvas = this.canvasRef.current;
-        if (!canvas) return;
+        if (!canvas) {
+            return;
+        }
 
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height); // Clear canvas
@@ -68,9 +70,11 @@ export default class SceneGraphRenderer extends React.Component {
     };
 
     render() {
-        const { SceneGraphModule, scene } = this.state;
+        const {SceneGraphModule, scene} = this.state;
 
-        if (!SceneGraphModule) return <p>Loading SceneGraph...</p>;
+        if (!SceneGraphModule) {
+            return <p>Loading SceneGraph...</p>;
+        }
 
         return (
             <>
@@ -83,7 +87,7 @@ export default class SceneGraphRenderer extends React.Component {
                     ref={this.canvasRef}
                     width='500'
                     height='500'
-                    style={{ border: '1px solid black' }}
+                    style={{border: '1px solid black'}}
                 />
             </>
         );

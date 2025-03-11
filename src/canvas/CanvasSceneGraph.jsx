@@ -1,7 +1,7 @@
 import React from 'react';
 import SceneGraph from './SceneGraph';
 
-export default class App extends React.Component {
+export default class CanvasSceneGraph extends React.Component {
     constructor(props) {
         super(props);
         this.width = 400; // 230;

@@ -3,12 +3,9 @@ import js from '@eslint/js';
 import react from 'eslint-plugin-react';
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'src/wasm/generated'] },
   {
-    files: [
-      'react/**/*.{js,jsx}',
-      'server/**/*.{js,jsx}'
-    ],
+    files: ['src/**/*.{js,jsx}'],
     plugins: {
       react,
     },
