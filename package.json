@@ -1,0 +1,14 @@
+{
+  "name": "scene-graph",
+  "version": "1.0.0",
+  "description": "Scene graphs rendered on an HTML canvas with React: pure JavaScript and C++ compiled to WebAssembly",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "workspaces": [
+    "canvas-scene-graph",
+    "wasm-scene-graph/react-app"
+  ]
+}
