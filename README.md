@@ -1,4 +1,4 @@
-# Scene Graph — JavaScript & WebAssembly
+# React Canvas Scene Graph — JavaScript & WebAssembly
 
 One React app with two views of the same idea — a **scene graph** (a tree of
 shapes positioned relative to their parent) drawn on an HTML `<canvas>`:
@@ -95,8 +95,8 @@ toolchain: it compiles the C++ with the official `emscripten/emsdk` image,
 builds the React app with Node.js 26 and serves `dist/` with nginx.
 
 ```bash
-podman build -t scene-graph -f docker/Dockerfile .   # or: docker build …
-podman run --rm -p 8080:80 scene-graph               # http://localhost:8080
+podman build -t react-canvas-scene-graph -f docker/Dockerfile .   # or: docker build …
+podman run --rm -p 8080:80 react-canvas-scene-graph               # http://localhost:8080
 ```
 
 Housekeeping:

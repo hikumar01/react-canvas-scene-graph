@@ -1,5 +1,5 @@
-# Build:  podman build -t scene-graph -f docker/Dockerfile .     (or docker build …)
-# Run:    podman run --rm -p 8080:80 scene-graph                 → http://localhost:8080
+# Build:  podman build -t react-canvas-scene-graph -f docker/Dockerfile .     (or docker build …)
+# Run:    podman run --rm -p 8080:80 react-canvas-scene-graph                 → http://localhost:8080
 
 # ========================= 1. C++ → WebAssembly
 FROM docker.io/emscripten/emsdk:latest AS wasm

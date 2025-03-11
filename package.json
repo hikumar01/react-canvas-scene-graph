@@ -1,7 +1,7 @@
 {
-  "name": "scene-graph",
+  "name": "react-canvas-scene-graph",
   "version": "1.0.0",
-  "description": "Scene graphs rendered on an HTML canvas with React: a JavaScript editor and a C++ scene graph compiled to WebAssembly",
+  "description": "Interactive scene graph editor on an HTML canvas with React 19: one implementation in JavaScript, one in C++ compiled to WebAssembly",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
